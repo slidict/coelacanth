@@ -182,7 +182,8 @@ development:
 
 - **Ferrum client** – Requires a running Chrome instance that exposes the DevTools protocol via WebSocket. Configure the URL,
   timeout, the network idle timeout, and any headers to inject. `remote_client.timeout` is the overall command timeout
-  (navigation, DOM queries, JS evaluation, and the default network idle wait; in Ferrum 0.22+, `screenshot` and `pdf` default
+  (navigation, DOM queries and JS evaluation; the network idle wait uses `remote_client.wait_for_idle_timeout`, 5 seconds
+  by default; in Ferrum 0.22+, `screenshot` and `pdf` default
   to Ferrum's 60-second render timeout unless overridden per call). `remote_client.protocol_timeout` is passed only to Ferrum
   versions that still accept the option (it defaults to `remote_client.timeout` when omitted). Newer Ferrum versions
   (0.22 included) no longer accept it; there, target attach (`Target.attachToTarget`), target discovery and auto-attach (`Target.setDiscoverTargets`,

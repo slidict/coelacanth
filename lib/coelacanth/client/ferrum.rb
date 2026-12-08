@@ -88,7 +88,8 @@ module Coelacanth::Client
       @remote_client
     end
 
-    # timeout: overall command timeout (navigation, DOM queries, JS evaluation, and default network idle wait;
+    # timeout: overall command timeout (navigation, DOM queries, JS evaluation; the network idle wait uses
+    #   remote_client.wait_for_idle_timeout, default 5s;
     #   in ferrum >= 0.22, screenshot and pdf default to Ferrum::Page::Screenshot::DEFAULT_RENDER_TIMEOUT = 60s
     #   unless a per-call timeout is given).
     # protocol_timeout: supported in ferrum < 0.22 (falls back to timeout). Removed in ferrum 0.22, where target

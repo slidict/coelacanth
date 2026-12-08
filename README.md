@@ -183,9 +183,9 @@ development:
 - **Ferrum client** – Requires a running Chrome instance that exposes the DevTools protocol via WebSocket. Configure the URL,
   timeout, the network idle timeout, and any headers to inject. `remote_client.timeout` is the overall command timeout
   (navigation, DOM queries, JS evaluation, and the default network idle wait; in Ferrum 0.22+, `screenshot` and `pdf` default
-  to Ferrum's 60-second render timeout unless overridden per call). `remote_client.protocol_timeout` is passed only on Ferrum
-  versions that support it (< 0.22, defaulting to `remote_client.timeout` when omitted). In Ferrum 0.22+, `protocol_timeout`
-  was removed and target attach (`Target.attachToTarget`), target discovery and auto-attach (`Target.setDiscoverTargets`,
+  to Ferrum's 60-second render timeout unless overridden per call). `remote_client.protocol_timeout` is passed only to Ferrum
+  versions that still accept the option (it defaults to `remote_client.timeout` when omitted). Newer Ferrum versions
+  (0.22 included) no longer accept it; there, target attach (`Target.attachToTarget`), target discovery and auto-attach (`Target.setDiscoverTargets`,
   `Target.setAutoAttach`, `Target.getBrowserContexts`, `Target.getTargets`), and background silent detach
   (`Runtime.runIfWaitingForDebugger`, `Target.detachFromTarget`) use a fixed 5-second timeout (`Ferrum::Client::PROTOCOL_TIMEOUT`).
 - **ScreenshotOne client** – Supply an API key to offload screenshot capture to [ScreenshotOne](https://screenshotone.com/).

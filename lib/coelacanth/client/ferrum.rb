@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "ferrum"
+# Ferrum 0.19 and earlier do not load Ferrum::VERSION from "ferrum".
+require "ferrum/version"
 require "tempfile"
 
 module Coelacanth::Client

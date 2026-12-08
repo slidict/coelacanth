@@ -8,14 +8,13 @@ module Coelacanth::Client
   class Ferrum < Coelacanth::Client::Base
     def initialize(url, config = Coelacanth.config)
       super(url, config)
-      remote_client.goto(url)
+      remote_client.go_to(url)
     end
 
     def get_response(url = nil)
       @status_code = remote_client.network.status
       wait_for_network_idle
-      body = remote_client.body
-      body
+      page_html
     rescue => e
       raise sanitized_remote_client_error(e)
     end
@@ -39,6 +38,12 @@ module Coelacanth::Client
 
     private
 
+    def page_html
+      return remote_client.html if remote_client.respond_to?(:html)
+
+      remote_client.body
+    end
+
     def sanitized_remote_client_error(error)
       "#{error.class}: #{error.message} RemoteClient: #{sanitized_remote_client_identifier}"
     end
@@ -50,12 +55,13 @@ module Coelacanth::Client
     end
 
     def wait_for_network_idle
+      network = remote_client.network
       timeout = wait_for_idle_timeout
 
-      if timeout
-        remote_client.network.wait_for_idle!(timeout: timeout)
+      if network.respond_to?(:wait_idle!)
+        network.wait_idle!(timeout: timeout)
       else
-        remote_client.network.wait_for_idle!
+        network.wait_for_idle!(timeout: timeout)
       end
     rescue ::Ferrum::TimeoutError
       nil
@@ -82,16 +88,25 @@ module Coelacanth::Client
       @remote_client
     end
 
-    # timeout: overall command timeout (page load, navigation).
-    # protocol_timeout: CDP response / target attach wait (ferrum >= 0.18, default 5s); falls back to timeout.
+    # timeout: overall command timeout (navigation, DOM queries, JS evaluation, and default network idle wait;
+    #   in ferrum >= 0.22, screenshot and pdf default to Ferrum::Page::Screenshot::DEFAULT_RENDER_TIMEOUT = 60s
+    #   unless a per-call timeout is given).
+    # protocol_timeout: supported in ferrum < 0.22 (falls back to timeout). Removed in ferrum 0.22, where target
+    #   attach (Target.attachToTarget), target discovery/auto-attach (Target.setDiscoverTargets,
+    #   Target.setAutoAttach, Target.getBrowserContexts, Target.getTargets), and background silent detach
+    #   (Runtime.runIfWaitingForDebugger, Target.detachFromTarget) use the fixed 5s Ferrum::Client::PROTOCOL_TIMEOUT.
     def remote_client_options
       options = { ws_url: @config.read("remote_client.ws_url") }
       timeout = @config.read("remote_client.timeout")
       protocol_timeout = @config.read("remote_client.protocol_timeout") || timeout
 
       options[:timeout] = timeout if timeout
-      options[:protocol_timeout] = protocol_timeout if protocol_timeout
+      options[:protocol_timeout] = protocol_timeout if protocol_timeout && supports_protocol_timeout?
       options
+    end
+
+    def supports_protocol_timeout?
+      ::Ferrum::Browser::Options.method_defined?(:protocol_timeout)
     end
   end
 end

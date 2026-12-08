@@ -48,12 +48,14 @@ RSpec.shared_examples "a remote client" do |config_values|
     allow(config).to receive(:read).with("remote_client.timeout").and_return(config_values[:timeout])
     allow(config).to receive(:read).with("remote_client.protocol_timeout").and_return(nil)
 
-    allow(Ferrum::Browser).to receive(:new).with(
-      ws_url: config_values[:ws_url], timeout: config_values[:timeout], protocol_timeout: config_values[:timeout]
-    ).and_return(browser)
+    expected_options = { ws_url: config_values[:ws_url], timeout: config_values[:timeout] }
+    if Ferrum::Browser::Options.method_defined?(:protocol_timeout)
+      expected_options[:protocol_timeout] = config_values[:timeout]
+    end
+    allow(Ferrum::Browser).to receive(:new).with(**expected_options).and_return(browser)
 
     allow(browser).to receive(:page).and_return(page)
-    allow(browser).to receive(:goto).with('http://example.com') # ← これ！
+    allow(browser).to receive(:go_to).with("http://example.com")
     allow(page).to receive(:headers).and_return(headers)
     allow(headers).to receive(:set)
   end

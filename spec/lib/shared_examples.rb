@@ -49,7 +49,8 @@ RSpec.shared_examples "a remote client" do |config_values|
     allow(config).to receive(:read).with("remote_client.protocol_timeout").and_return(nil)
 
     expected_options = { ws_url: config_values[:ws_url], timeout: config_values[:timeout] }
-    if Ferrum::Browser::Options.method_defined?(:protocol_timeout)
+    ferrum_version = Gem::Version.new(Ferrum::VERSION)
+    if ferrum_version >= Gem::Version.new("0.18") && ferrum_version < Gem::Version.new("0.21")
       expected_options[:protocol_timeout] = config_values[:timeout]
     end
     allow(Ferrum::Browser).to receive(:new).with(**expected_options).and_return(browser)

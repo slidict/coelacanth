@@ -24,9 +24,10 @@ module Coelacanth::Client
       wait_for_network_idle
       remote_client.screenshot(path: tempfile.path, format: "png")
       File.read(tempfile.path)
-    rescue => e
-      tempfile.close
+    rescue StandardError => e
       raise sanitized_remote_client_error(e)
+    ensure
+      tempfile&.close!
     end
 
     def get_pdf
@@ -88,14 +89,13 @@ module Coelacanth::Client
       @remote_client
     end
 
-    # timeout: overall command timeout (navigation, DOM queries, JS evaluation; the network idle wait uses
-    #   remote_client.wait_for_idle_timeout, default 5s;
-    #   in ferrum >= 0.22, screenshot and pdf default to Ferrum::Page::Screenshot::DEFAULT_RENDER_TIMEOUT = 60s
-    #   unless a per-call timeout is given).
-    # protocol_timeout: supported in ferrum < 0.22 (falls back to timeout). Removed in ferrum 0.22, where target
-    #   attach (Target.attachToTarget), target discovery/auto-attach (Target.setDiscoverTargets,
-    #   Target.setAutoAttach, Target.getBrowserContexts, Target.getTargets), and background silent detach
-    #   (Runtime.runIfWaitingForDebugger, Target.detachFromTarget) use the fixed 5s Ferrum::Client::PROTOCOL_TIMEOUT.
+    PROTOCOL_TIMEOUT_MIN_VERSION = Gem::Version.new("0.18")
+    PROTOCOL_TIMEOUT_MAX_VERSION = Gem::Version.new("0.21")
+
+    # timeout: overall command timeout (remote_client.wait_for_idle_timeout, default 5s, bounds the network idle wait;
+    #   on ferrum >= 0.21, screenshot and pdf default to a 60s render timeout unless overridden per call).
+    # protocol_timeout: effective on ferrum 0.18–0.20 only (defaults to timeout when omitted). On ferrum >= 0.21,
+    #   internal protocol commands use a fixed 5s wait (deprecated and ignored in 0.21, removed in 0.22).
     def remote_client_options
       options = { ws_url: @config.read("remote_client.ws_url") }
       timeout = @config.read("remote_client.timeout")
@@ -107,7 +107,8 @@ module Coelacanth::Client
     end
 
     def supports_protocol_timeout?
-      ::Ferrum::Browser::Options.method_defined?(:protocol_timeout)
+      version = Gem::Version.new(::Ferrum::VERSION)
+      version >= PROTOCOL_TIMEOUT_MIN_VERSION && version < PROTOCOL_TIMEOUT_MAX_VERSION
     end
   end
 end

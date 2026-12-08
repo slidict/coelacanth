@@ -181,14 +181,10 @@ development:
 ```
 
 - **Ferrum client** – Requires a running Chrome instance that exposes the DevTools protocol via WebSocket. Configure the URL,
-  timeout, the network idle timeout, and any headers to inject. `remote_client.timeout` is the overall command timeout
-  (navigation, DOM queries and JS evaluation; the network idle wait uses `remote_client.wait_for_idle_timeout`, 5 seconds
-  by default; in Ferrum 0.22+, `screenshot` and `pdf` default
-  to Ferrum's 60-second render timeout unless overridden per call). `remote_client.protocol_timeout` is passed only to Ferrum
-  versions that still accept the option (it defaults to `remote_client.timeout` when omitted). Newer Ferrum versions
-  (0.22 included) no longer accept it; there, target attach (`Target.attachToTarget`), target discovery and auto-attach (`Target.setDiscoverTargets`,
-  `Target.setAutoAttach`, `Target.getBrowserContexts`, `Target.getTargets`), and background silent detach
-  (`Runtime.runIfWaitingForDebugger`, `Target.detachFromTarget`) use a fixed 5-second timeout (`Ferrum::Client::PROTOCOL_TIMEOUT`).
+  timeouts, and any headers to inject. `remote_client.timeout` bounds browser commands, and `remote_client.wait_for_idle_timeout`
+  (default 5 seconds) bounds the network idle wait. On Ferrum 0.21+, `screenshot` and `pdf` use Ferrum's 60-second render
+  timeout by default, and internal protocol commands use a fixed 5-second wait. `remote_client.protocol_timeout` (defaulting to
+  `remote_client.timeout`) is passed only on Ferrum 0.18–0.20, where it takes effect (0.21 deprecates and ignores it; 0.22 removes it).
 - **ScreenshotOne client** – Supply an API key to offload screenshot capture to [ScreenshotOne](https://screenshotone.com/).
 - **Gotenberg client** – Set `client: "gotenberg"` to capture screenshots through Gotenberg's Chromium URL screenshot
   endpoint. Configure `gotenberg.url`, request timeouts, an optional `wait_delay`, an optional screenshot `user_agent`,

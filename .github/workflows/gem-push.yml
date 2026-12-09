@@ -228,7 +228,7 @@ jobs:
     - name: Set up Ruby 3.4
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 3.4.3
+        ruby-version: "3.4"
 
     - name: Run the rspec.
       run: |
@@ -273,7 +273,7 @@ jobs:
     - name: Set up Ruby 3.4
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 3.4.3
+        ruby-version: "3.4"
 
     # Treats "this version is already on this host" as success, so a re-run after a
     # partial failure gets past the host that already has it. "Repushing of gem versions

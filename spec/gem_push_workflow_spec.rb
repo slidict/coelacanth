@@ -21,6 +21,17 @@ RSpec.describe "gem-push workflow" do
     expect(workflow).to be_a(Hash)
   end
 
+  it "sets up the Ruby 3.4 series, not a fixed patch, in both the test and publish jobs" do
+    # A fixed patch such as 3.4.3 stops the release once setup-ruby has no build of it
+    # for the current runner image. The value must stay a quoted string: YAML reads a
+    # bare 3.4 as a float.
+    %w[test publish].each do |job|
+      setup = step(jobs.fetch(job).fetch("steps"), "Set up Ruby 3.4")
+      expect(setup.fetch("uses")).to start_with("ruby/setup-ruby@")
+      expect(setup.fetch("with").fetch("ruby-version")).to eq("3.4")
+    end
+  end
+
   it "gives the check job only read access, including packages" do
     # The GPR lookup needs packages: read. Nothing write-scoped belongs in check.
     expect(check.fetch("permissions")).to eq("contents" => "read", "packages" => "read")

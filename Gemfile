@@ -13,6 +13,6 @@ gem "oga", "~> 3.4"
 gem "base64", "~> 0.3.0"
 
 group :development, :test do
-  gem "webmock", "~> 5.1"
+  gem "webmock", "~> 6.0"
 end
 

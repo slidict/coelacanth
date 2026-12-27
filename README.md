@@ -8,6 +8,8 @@ Coelacanth is a Ruby gem for extracting high-quality article content, metadata, 
 built to power content ingestion pipelines that have to withstand layout experiments, CMS redesigns, and inconsistent markup
 while remaining easy to extend.
 
+**Slides:** [One call from URL to article, Markdown and screenshot](https://slidict.io/slides/270)
+
 It is the successor to [`web_stat`](https://rubygems.org/gems/web_stat) and continues the same goal of reliable article
 extraction under the `slidict` umbrella. Compared to [`web_stat`](https://github.com/slidict/web_stat/) the gem has been
 re-architected with a modern extractor pipeline, built-in screenshot capture, and a clearer configuration story so you can drop
